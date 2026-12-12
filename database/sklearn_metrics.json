@@ -1,0 +1,84 @@
+{
+    "best_params": {
+        "classifier__max_depth": null,
+        "classifier__min_samples_split": 5,
+        "classifier__n_estimators": 50
+    },
+    "cv_f1_score": 98.5,
+    "held_out_accuracy": 97.14,
+    "held_out_f1": 97.13,
+    "classes": [
+        "Maize",
+        "Mango",
+        "Pepper Bell",
+        "Potato",
+        "Rice",
+        "Tomato",
+        "Wheat"
+    ],
+    "confusion_matrix": [
+        [
+            50,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            50,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            48,
+            0,
+            0,
+            2,
+            0
+        ],
+        [
+            0,
+            0,
+            0,
+            50,
+            0,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            0,
+            0,
+            50,
+            0,
+            0
+        ],
+        [
+            0,
+            0,
+            8,
+            0,
+            0,
+            42,
+            0
+        ],
+        [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            50
+        ]
+    ]
+}
