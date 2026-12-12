@@ -821,6 +821,9 @@ elif "Climate & Weather Advice" in navigation or "Climate & Weather Advice" in s
         for adv in advisories:
             st.info(adv)
 elif "Crop Suitability Guidance" in navigation or "Crop Suitability Guidance" in st.session_state.nav_page:
+    from modules.sklearn_pipeline import render_sklearn_suitability
+    render_sklearn_suitability()
+    st.markdown("---")
     st.markdown("""
         <div style="background: linear-gradient(135deg, #15803D 0%, #22C55E 100%); padding: 2rem; border-radius: 16px; color: white; margin-bottom: 2rem;">
             <h2 style="color:white; margin:0;">🌾 Crop Suitability & Growth Guidance</h2>
