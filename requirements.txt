@@ -6,5 +6,3 @@ pandas
 matplotlib
 requests
 python-dotenv
-plotly
-pydantic
