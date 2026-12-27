@@ -1,5 +1,7 @@
 import pandas as pd
 import streamlit as st
+from pydantic import ValidationError
+from api.main import CropRecord
 from api_client import run_csv_pipeline_via_api
 
 def render_eda_dashboard():
@@ -9,9 +11,21 @@ def render_eda_dashboard():
       <p style="color:#CBD5E1">FastAPI extraction · Pydantic validation · pandas cleaning · CSV load/reload</p>
     </div>""",unsafe_allow_html=True)
     st.caption("Source: database/crop_recommendation.csv committed to GitHub. PlantVillage image processing remains separate.")
-    with st.expander("API endpoint and query parameters"):
+    with st.expander("API endpoint, query parameters and Pydantic validation"):
         st.code("POST /api/pipeline/run?drop_duplicates=true&fill_numeric_missing=true&include_records=true")
         st.write("The API key is sent in the X-API-Key header. HTTP 200 means success; 401 means an invalid key; 422 means invalid input/data; 500 means a server-side pipeline error.")
+        st.code('''class CropRecord(BaseModel):
+    N: float = Field(ge=0)
+    humidity: float = Field(ge=0, le=100)
+    ph: float = Field(ge=0, le=14)
+    label: str = Field(min_length=1)''',language="python")
+        invalid={"N":80,"P":40,"K":30,"temperature":25,"humidity":70,"ph":15,"rainfall":120,"soil_texture":"Loam","label":"Rice"}
+        try:
+            CropRecord.model_validate(invalid)
+            st.error("The invalid sample was unexpectedly accepted.")
+        except ValidationError as exc:
+            st.warning("Rejected sample: pH = 15. The constraint 0 ≤ pH ≤ 14 was violated.")
+            st.code(str(exc).splitlines()[0])
     if st.button("🚀 Run Pipeline",type="primary",key="repository_csv_pipeline"):
         try:
             with st.spinner("Calling FastAPI, validating, cleaning, saving and reloading the CSV..."):
@@ -45,16 +59,12 @@ def render_eda_dashboard():
     st.dataframe(df.describe(include="all").transpose(),use_container_width=True)
     st.subheader("Ask a new EDA question")
     question=st.selectbox("Choose a question",[
-        "Which crop has the most records?",
-        "What is the average temperature?",
-        "Which numeric feature has the highest average?",
-        "What is the average pH for each crop?"
+        "Which crop has the most records?","What is the average temperature?",
+        "Which numeric feature has the highest average?","What is the average pH for each crop?"
     ],key="eda_live_question")
     if question=="Which crop has the most records?":
         counts=df["label"].value_counts(); st.success(f"{counts.index[0]} has the most records ({int(counts.iloc[0])}).")
-    elif question=="What is the average temperature?":
-        st.success(f'Average temperature: {df["temperature"].mean():.2f} °C')
+    elif question=="What is the average temperature?": st.success(f'Average temperature: {df["temperature"].mean():.2f} °C')
     elif question=="Which numeric feature has the highest average?":
         means=df.select_dtypes(include="number").mean().sort_values(ascending=False); st.success(f"{means.index[0]} has the largest numeric mean ({means.iloc[0]:.2f}).")
-    else:
-        st.dataframe(df.groupby("label")["ph"].mean().sort_values(ascending=False).rename("Average pH").to_frame(),use_container_width=True)
+    else: st.dataframe(df.groupby("label")["ph"].mean().sort_values(ascending=False).rename("Average pH").to_frame(),use_container_width=True)
