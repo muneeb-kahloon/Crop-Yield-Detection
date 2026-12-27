@@ -59,3 +59,24 @@ def render_eda_dashboard():
             
     else:
         st.warning("`database/crop_agronomic_db.json` not found.")
+
+    # Secure CSV extraction through the FastAPI service
+    st.markdown("---")
+    st.subheader("🚀 CSV Pipeline — FastAPI")
+    st.caption("The Run Pipeline action requests the repository CSV from the protected FastAPI service.")
+    if st.button("Run Pipeline", type="primary", key="fastapi_csv_pipeline"):
+        try:
+            from api_client import run_csv_pipeline_via_api
+            with st.spinner("Connecting to FastAPI and extracting CSV data..."):
+                pipeline_df, pipeline_meta = run_csv_pipeline_via_api()
+            st.success("FastAPI CSV extraction and validation completed.")
+            a, b, c = st.columns(3)
+            a.metric("Raw rows", f'{pipeline_meta["raw_rows"]:,}')
+            b.metric("Clean rows", f'{pipeline_meta["clean_rows"]:,}')
+            c.metric("Crop classes", len(pipeline_meta["classes"]))
+            st.dataframe(pipeline_df.head(30), use_container_width=True)
+            st.download_button("Download cleaned CSV", pipeline_df.to_csv(index=False),
+                               "crop_recommendation_clean.csv", "text/csv")
+        except Exception as exc:
+            st.error(f"FastAPI pipeline failed: {exc}")
+            st.info("Deploy api/main.py as a FastAPI web service and configure FASTAPI_URL and FASTAPI_API_KEY in Streamlit Secrets.")
