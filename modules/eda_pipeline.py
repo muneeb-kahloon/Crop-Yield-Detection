@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-from csv_pipeline import run_csv_pipeline
+from api_client import run_csv_pipeline_via_api
 
 
 def render_eda_dashboard():
@@ -15,7 +15,7 @@ def render_eda_dashboard():
     if st.button("🚀 Run Pipeline", type="primary", key="repository_csv_pipeline"):
         try:
             with st.spinner("Reading the repository CSV and validating its schema..."):
-                df, metadata = run_csv_pipeline()
+                df, metadata = run_csv_pipeline_via_api()
             st.session_state["crop_pipeline_df"] = df
             st.session_state["crop_pipeline_metadata"] = metadata
             st.success("CSV extraction, validation and cleaning completed.")
