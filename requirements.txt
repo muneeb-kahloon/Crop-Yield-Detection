@@ -6,3 +6,4 @@ pandas
 matplotlib
 requests
 python-dotenv
+pydantic>=2,<3
