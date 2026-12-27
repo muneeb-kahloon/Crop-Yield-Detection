@@ -41,7 +41,7 @@ def render_eda_dashboard():
     b.metric("Clean rows",f'{meta["clean_rows"]:,}')
     c.metric("Duplicates removed",f'{meta["duplicates_removed"]:,}')
     d.metric("Crop classes",len(meta["classes"]))
-    st.caption(f'Saved to {meta["saved_csv"]} · index=False · reload verified: {meta["reload_verified"]}')
+    st.caption(f'Saved to {meta["saved_csv"]} · index=False · reload verified: {meta["reload_verified"]}. Each run rereads the original CSV and overwrites the processed file instead of appending, so reruns do not accumulate duplicate rows.')
     st.dataframe(df.head(50),use_container_width=True)
     st.download_button("Download cleaned CSV",df.to_csv(index=False),"crop_recommendation_clean.csv","text/csv")
     st.subheader("Cleaning audit")
